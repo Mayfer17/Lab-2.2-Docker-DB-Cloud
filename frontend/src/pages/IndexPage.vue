@@ -1,0 +1,62 @@
+<template>
+  <q-page padding>
+    <div class="text-h4 q-mb-md">
+      Task จาก Supabase
+    </div>
+
+    <q-btn
+      label="Reload"
+      color="primary"
+      class="q-mb-md"
+      @click="fetchTasks"
+      :loading="loading"
+    />
+
+    <div v-if="error" class="text-negative">
+      {{ error }}
+    </div>
+
+    <q-list v-if="tasks.length" bordered separator>
+      <q-item v-for="t in tasks" :key="t.id">
+        <q-item-section>
+          <q-item-label>{{ t.title }}</q-item-label>
+          <q-item-label caption>{{ t.description }}</q-item-label>
+        </q-item-section>
+      </q-item>
+    </q-list>
+
+    <div v-else class="text-grey">
+      ยังไม่มี task 😢
+    </div>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted } from "vue";
+import axios from "axios";
+
+const API_URL = process.env.API_URL || "http://localhost:3000";
+
+const tasks = ref([]);   // 👈 แก้ตรงนี้
+const loading = ref(false);
+const error = ref("");
+
+const fetchTasks = async () => {
+  loading.value = true;
+  error.value = "";
+
+  try {
+    const res = await axios.get(API_URL + "/api/tasks");
+    console.log("API result:", res.data);
+
+    tasks.value = res.data.data;
+  } catch (err) {
+    console.error(err);
+    error.value = "โหลด task ไม่ได้";
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(fetchTasks);
+</script>
