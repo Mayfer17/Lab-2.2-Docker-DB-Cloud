@@ -31,13 +31,23 @@
   </q-page>
 </template>
 
+
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import axios from "axios";
 
-const API_URL = process.env.API_URL || "http://localhost:3000";
+// 🔧 ลองเปลี่ยนจาก type เป็น interface (บางครั้ง ESLint ยอมรับได้มากกว่า)
+interface Task {
+  id: string;        // 👈 แก้จาก number → string
+  title: string;
+  description: string;
+}
 
-const tasks = ref([]);   // 👈 แก้ตรงนี้
+
+const API_URL = "http://localhost:3000";
+
+// 🔥 หากยัง Error ที่คำว่า Task ให้ใช้ ref<any[]>([]) ไปก่อนเพื่อเช็คว่า App รันขึ้นไหม
+const tasks = ref<Task[]>([]); 
 const loading = ref(false);
 const error = ref("");
 
@@ -46,10 +56,11 @@ const fetchTasks = async () => {
   error.value = "";
 
   try {
-    const res = await axios.get(API_URL + "/api/tasks");
+    const res = await axios.get(`${API_URL}/api/tasks`);
+
     console.log("API result:", res.data);
 
-    tasks.value = res.data.data;
+    tasks.value = res.data.data as Task[];   // 👈 cast ให้ TS รู้จัก
   } catch (err) {
     console.error(err);
     error.value = "โหลด task ไม่ได้";
@@ -57,6 +68,7 @@ const fetchTasks = async () => {
     loading.value = false;
   }
 };
+
 
 onMounted(fetchTasks);
 </script>

@@ -1,11 +1,15 @@
 module.exports = {
-  // https://eslint.org/docs/user-guide/configuring#configuration-cascading-and-hierarchy
-  // This option interrupts the configuration hierarchy at this file
-  // Remove this if you have an higher level ESLint config file (it usually happens into a monorepos)
   root: true,
 
+  // บอกให้ใช้ Parser ของ Vue เป็นหลักเพื่ออ่าน <template>
+  parser: 'vue-eslint-parser',
+
   parserOptions: {
-    ecmaVersion: 2021, // Allows for the parsing of modern ECMAScript features
+    // ส่วนนี้บอกให้ใช้ TS Parser สำหรับอ่านโค้ดใน <script>
+    parser: require.resolve('@typescript-eslint/parser'),
+    extraFileExtensions: ['.vue'],
+    ecmaVersion: 2021,
+    sourceType: 'module'
   },
 
   env: {
@@ -13,53 +17,43 @@ module.exports = {
     browser: true
   },
 
-  // Rules order is important, please avoid shuffling them
   extends: [
-    // Base ESLint recommended rules
-    // 'eslint:recommended',
-
-    // Uncomment any of the lines below to choose desired strictness,
-    // but leave only one uncommented!
-    // See https://eslint.vuejs.org/rules/#available-rules
-    'plugin:vue/vue3-essential', // Priority A: Essential (Error Prevention)
-    // 'plugin:vue/vue3-strongly-recommended', // Priority B: Strongly Recommended (Improving Readability)
-    // 'plugin:vue/vue3-recommended', // Priority C: Recommended (Minimizing Arbitrary Choices and Cognitive Overhead)
-
-    // https://github.com/prettier/eslint-config-prettier#installation
-    // usage with Prettier, provided by 'eslint-config-prettier'.
+    'plugin:vue/vue3-essential',
+    'eslint:recommended',
+    'plugin:@typescript-eslint/recommended', 
     'prettier'
   ],
 
   plugins: [
-    // https://eslint.vuejs.org/user-guide/#why-doesn-t-it-work-on-vue-files
-    // required to lint *.vue files
     'vue',
-    
-    // https://github.com/typescript-eslint/typescript-eslint/issues/389#issuecomment-509292674
-    // Prettier has not been included as plugin to avoid performance impact
-    // add it as an extension for your IDE
-    
+    '@typescript-eslint'
   ],
 
   globals: {
-    ga: 'readonly', // Google Analytics
-    cordova: 'readonly',
+    process: 'readonly',
     __statics: 'readonly',
     __QUASAR_SSR__: 'readonly',
     __QUASAR_SSR_SERVER__: 'readonly',
     __QUASAR_SSR_CLIENT__: 'readonly',
     __QUASAR_SSR_PWA__: 'readonly',
-    process: 'readonly',
     Capacitor: 'readonly',
     chrome: 'readonly'
   },
 
-  // add your custom rules here
+  // แก้ไขจาก rrules เป็น rules (ตัวเดียว)
   rules: {
-    
     'prefer-promise-reject-errors': 'off',
+    
+    // ปิดการแจ้งเตือนเรื่องตัวแปรที่ไม่ได้ใช้ (เช่น error ใน catch)
+    '@typescript-eslint/no-unused-vars': 'off',
+    
+    // ยอมให้ใช้ require ในไฟล์ config ได้
+    '@typescript-eslint/no-require-imports': 'off',
+    '@typescript-eslint/no-var-requires': 'off',
 
-    // allow debugger during development only
+    // ยอมให้ใช้ any ได้ชั่วคราวเพื่อให้รันผ่านง่ายขึ้น
+    '@typescript-eslint/no-explicit-any': 'off',
+
     'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off'
   }
 }
