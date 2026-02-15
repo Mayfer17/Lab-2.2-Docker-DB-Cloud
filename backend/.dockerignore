@@ -1,11 +1,8 @@
 node_modules
-npm-debug.log
 logs
 .git
-.gitignore
-*.md
+.env
+npm-debug.log*
 .vscode
 .idea
-Dockerfile
-.dockerignore
-.env
+*.md

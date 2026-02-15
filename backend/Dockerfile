@@ -1,17 +1,11 @@
-FROM node:20
+FROM node:20-alpine
 
 WORKDIR /app
-
 COPY package*.json ./
-RUN npm install
-
+RUN npm ci
 COPY . .
 
-# ⭐ สร้าง Prisma Client ใน container
-RUN npx prisma generate
-
-# compile TypeScript → dist
-RUN npm run build
+RUN mkdir -p logs
 
 EXPOSE 3000
-CMD ["npm","start"]
+CMD ["node","server.js"]
